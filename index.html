@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shubh — Video Editor Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Work+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0e0e10;
+    --paper:#f2f0ea;
+    --amber:#d9a441;
+    --river:#3e5c58;
+    --grey:#8a8a85;
+    --line: rgba(242,240,234,0.14);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Work Sans', sans-serif;
+    font-weight:300;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--amber); color:var(--ink);}
+
+  .mono{font-family:'JetBrains Mono', monospace;}
+  .display{font-family:'Archivo Black', sans-serif;}
+
+  a{color:inherit; text-decoration:none;}
+
+  /* letterbox bars */
+  .letterbox{
+    position:fixed; left:0; right:0; height:clamp(10px,3vh,28px);
+    background:#000; z-index:50; pointer-events:none;
+  }
+  .letterbox.top{top:0;}
+  .letterbox.bottom{bottom:0;}
+
+  /* HUD timecode */
+  .hud{
+    position:fixed; bottom:calc(clamp(10px,3vh,28px) + 14px); right:20px;
+    z-index:50; font-size:11px; letter-spacing:0.08em; color:var(--grey);
+    display:flex; gap:10px; align-items:center;
+  }
+  .hud .rec{
+    width:6px; height:6px; border-radius:50%; background:var(--amber);
+    animation:blink 1.6s infinite;
+  }
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.25;}}
+
+  /* nav */
+  nav{
+    position:fixed; top:clamp(10px,3vh,28px); left:0; right:0; z-index:40;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:22px clamp(20px,5vw,60px);
+    mix-blend-mode:difference;
+  }
+  .logo{font-size:15px; letter-spacing:0.15em;}
+  .logo b{color:var(--amber);}
+  .navlinks{display:flex; gap:clamp(16px,3vw,36px); font-size:12px; letter-spacing:0.1em; text-transform:uppercase;}
+  .navlinks a{opacity:0.8; transition:opacity 0.2s;}
+  .navlinks a:hover{opacity:1;}
+  .navlinks{display:none;}
+  @media(min-width:720px){.navlinks{display:flex;}}
+
+  section{
+    padding: clamp(90px,14vh,160px) clamp(20px,5vw,60px);
+    position:relative;
+  }
+
+  /* HERO */
+  .hero{
+    min-height:100vh;
+    display:flex; flex-direction:column; justify-content:center;
+    position:relative;
+  }
+  .hero .eyebrow{
+    font-size:12px; letter-spacing:0.25em; color:var(--amber);
+    text-transform:uppercase; margin-bottom:22px;
+  }
+  .hero h1{
+    font-size:clamp(44px,9vw,112px);
+    line-height:0.96;
+    letter-spacing:-0.01em;
+  }
+  .hero h1 span{display:block;}
+  .hero h1 .out{-webkit-text-stroke:1px var(--paper); color:transparent;}
+  .hero .sub{
+    max-width:580px; margin-top:28px; font-size:clamp(15px,2vw,19px);
+    font-weight:300; color:#cfcdc4; line-height:1.65;
+  }
+  .hero .loc{
+    margin-top:40px; font-size:12px; letter-spacing:0.1em; color:var(--grey);
+    display:flex; gap:24px; flex-wrap:wrap;
+  }
+  .hero .loc span{color:var(--paper);}
+
+  .scroll-cue{
+    position:absolute; bottom:40px; left:clamp(20px,5vw,60px);
+    font-size:11px; letter-spacing:0.15em; color:var(--grey);
+    display:flex; align-items:center; gap:10px;
+  }
+  .scroll-cue::after{
+    content:''; width:1px; height:36px; background:var(--grey);
+    animation:drop 1.8s infinite;
+  }
+  @keyframes drop{0%{transform:scaleY(0); transform-origin:top;}50%{transform:scaleY(1); transform-origin:top;}50.1%{transform-origin:bottom;}100%{transform:scaleY(0); transform-origin:bottom;}}
+
+  /* SECTION HEADS */
+  .head{
+    display:flex; align-items:baseline; gap:18px; margin-bottom:56px;
+    border-bottom:1px solid var(--line); padding-bottom:22px;
+  }
+  .head .tc{color:var(--amber); font-size:13px;}
+  .head h2{font-size:clamp(28px,4vw,44px); letter-spacing:-0.01em;}
+  .head .count{margin-left:auto; font-size:12px; color:var(--grey);}
+
+  /* SUBGROUPS (Cinematic / Talking Head / Gaming) */
+  .subgroup{margin-bottom:52px;}
+  .subgroup:last-child{margin-bottom:0;}
+  .subhead{display:flex; align-items:center; gap:16px; margin-bottom:22px;}
+  .subhead .tag2{
+    font-size:10px; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--river); border:1px solid var(--river); padding:6px 12px;
+  }
+  .subhead .line{flex:1; height:1px; background:var(--line);}
+
+  /* WORK GRID */
+  .grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:2px; background:var(--line);
+  }
+  .card{
+    background:var(--ink); padding:26px; display:flex; flex-direction:column; gap:16px;
+    transition:background 0.3s;
+  }
+  .card:hover{background:#161618;}
+  .frame{
+    aspect-ratio:16/9; background:#000; position:relative; overflow:hidden;
+    border:1px solid var(--line);
+  }
+  .frame iframe{width:100%; height:100%; border:0; display:block;}
+  .frame .ph{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:8px; color:var(--grey); font-size:12px; letter-spacing:0.08em;
+    text-align:center; padding:20px;
+  }
+  .card .meta{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .card h3{font-size:17px; font-weight:500; font-family:'Work Sans';}
+  .card .tag{font-size:10px; letter-spacing:0.1em; color:var(--amber); text-transform:uppercase; white-space:nowrap;}
+  .card p{font-size:13px; color:#a8a69f; line-height:1.5;}
+
+  /* STAT STRIP */
+  .stats{
+    display:flex; flex-wrap:wrap; gap:0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  }
+  .stat{
+    flex:1; min-width:180px; padding:34px 20px; border-right:1px solid var(--line);
+  }
+  .stat:last-child{border-right:none;}
+  .stat .num{font-size:clamp(28px,4vw,42px); color:var(--amber);}
+  .stat .lbl{font-size:11px; letter-spacing:0.1em; color:var(--grey); text-transform:uppercase; margin-top:8px;}
+
+  /* SERVICES */
+  .services{display:flex; flex-direction:column;}
+  .svc{
+    display:grid; grid-template-columns:90px 1fr auto; gap:20px; align-items:center;
+    padding:26px 0; border-bottom:1px solid var(--line);
+  }
+  .svc .tc{color:var(--grey); font-size:12px;}
+  .svc h3{font-size:clamp(18px,2.4vw,24px); font-weight:400; font-family:'Work Sans';}
+  .svc .note{font-size:12px; color:var(--grey); text-align:right; max-width:160px;}
+
+  /* ABOUT */
+  .about{display:grid; grid-template-columns:1fr; gap:40px;}
+  @media(min-width:820px){.about{grid-template-columns:1fr 1fr;}}
+  .about p{font-size:clamp(15px,1.6vw,18px); line-height:1.75; color:#d6d4cc; margin-bottom:20px;}
+  .about .caption{font-size:12px; color:var(--grey); border-left:2px solid var(--amber); padding-left:16px; line-height:1.6;}
+
+  /* CONTACT */
+  .contact{text-align:left;}
+  .contact h2.display{
+    font-size:clamp(34px,7vw,80px); line-height:1.02; letter-spacing:-0.01em; margin-bottom:30px;
+  }
+  .contact .row{display:flex; flex-wrap:wrap; gap:16px; margin-top:30px;}
+  .btn{
+    border:1px solid var(--paper); padding:16px 28px; font-size:13px; letter-spacing:0.08em;
+    text-transform:uppercase; transition:all 0.25s; display:inline-flex; align-items:center; gap:10px;
+  }
+  .btn:hover{background:var(--paper); color:var(--ink);}
+  .btn.alt{border-color:var(--river); color:var(--river);}
+  .btn.alt:hover{background:var(--river); color:var(--paper);}
+  footer{
+    padding:26px clamp(20px,5vw,60px) calc(clamp(10px,3vh,28px) + 26px);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    font-size:11px; color:var(--grey); letter-spacing:0.05em;
+  }
+
+  [data-reveal]{opacity:0; transform:translateY(24px); transition:opacity 0.8s ease, transform 0.8s ease;}
+  [data-reveal].in{opacity:1; transform:translateY(0);}
+  @media (prefers-reduced-motion: reduce){
+    [data-reveal]{opacity:1; transform:none; transition:none;}
+    .hud .rec{animation:none;} .scroll-cue::after{animation:none;}
+  }
+
+  a:focus-visible, .btn:focus-visible{outline:2px solid var(--amber); outline-offset:3px;}
+</style>
+</head>
+<body>
+
+<div class="letterbox top"></div>
+<div class="letterbox bottom"></div>
+<div class="hud mono"><span class="rec"></span><span id="tc">00:00:00:00</span></div>
+
+<nav>
+  <div class="logo mono">SHUBH<b>.</b></div>
+  <div class="navlinks mono">
+    <a href="#work">Work</a>
+    <a href="#services">Services</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow mono">Freelance Video Editor · Rishikesh, India</div>
+  <h1 class="display">
+    <span>YOUR VERSATILE</span>
+    <span class="out">VIDEO EDITOR</span>
+  </h1>
+  <p class="sub">Good editing shouldn't be seen — just felt. I keep the cut invisible, the graphics minimal, and the finish clean and professional, then bring in the creative, out-of-the-box thinking to solve whatever the footage throws at me.</p>
+  <div class="loc mono">
+    <div>Based in <span>Rishikesh, Uttarakhand</span></div>
+    <div>Tools <span>Adobe Premiere Pro · After Effects</span></div>
+    <div>Open for <span>freelance work</span></div>
+  </div>
+  <div class="scroll-cue mono">SCROLL</div>
+</section>
+
+<section id="work">
+  <div class="head">
+    <span class="tc mono">00:01</span>
+    <h2>Long Form</h2>
+  </div>
+
+  <div data-reveal>
+    <div class="subgroup">
+      <div class="subhead">
+        <span class="tag2 mono">Cinematic</span>
+        <span class="line"></span>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="frame"><div class="ph mono">▸ ADD EMBED<br>16:9</div></div>
+          <div class="meta"><h3>Project title</h3><span class="tag mono">Cinematic</span></div>
+          <p>Swap in a cinematic project — colour grade, sound design, story-led pacing.</p>
+        </div>
+        <!-- duplicate this .card block to add more cinematic projects -->
+      </div>
+    </div>
+
+    <div class="subgroup">
+      <div class="subhead">
+        <span class="tag2 mono">Talking Head</span>
+        <span class="line"></span>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="frame"><div class="ph mono">▸ ADD EMBED<br>16:9</div></div>
+          <div class="meta"><h3>Project title</h3><span class="tag mono">Talking Head</span></div>
+          <p>Swap in a talking-head edit — pacing, jump cuts, clean audio.</p>
+        </div>
+        <!-- duplicate this .card block to add more talking-head projects -->
+      </div>
+    </div>
+
+    <div class="subgroup">
+      <div class="subhead">
+        <span class="tag2 mono">Gaming</span>
+        <span class="line"></span>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="frame"><div class="ph mono">▸ ADD EMBED<br>16:9</div></div>
+          <div class="meta"><h3>Project title</h3><span class="tag mono">Gaming</span></div>
+          <p>Swap in a gaming edit — highlight reel, fast cuts, sound sync.</p>
+        </div>
+        <!-- duplicate this .card block to add more gaming projects -->
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="work-short">
+  <div class="head">
+    <span class="tc mono">00:02</span>
+    <h2>Short Form</h2>
+  </div>
+  <div class="grid" data-reveal>
+    <div class="card">
+      <div class="frame"><div class="ph mono">▸ ADD EMBED<br>16:9</div></div>
+      <div class="meta"><h3>Project title</h3><span class="tag mono">Short Form</span></div>
+      <p>Swap in a Reel or Short — trend-led, fast turnaround.</p>
+    </div>
+    <div class="card">
+      <div class="frame"><div class="ph mono">▸ ADD EMBED<br>16:9</div></div>
+      <div class="meta"><h3>Project title</h3><span class="tag mono">Short Form</span></div>
+      <p>Swap in another Reel or Short.</p>
+    </div>
+    <!-- duplicate this .card block to add more short-form projects -->
+  </div>
+</section>
+
+<section class="stats" data-reveal>
+  <div class="stat"><div class="num mono">200K+</div><div class="lbl">Views on a single edit</div></div>
+  <div class="stat"><div class="num mono">10+</div><div class="lbl">Reels in one contract</div></div>
+  <div class="stat"><div class="num mono">1</div><div class="lbl">Channel taken to monetisation</div></div>
+  <div class="stat"><div class="num mono">48H</div><div class="lbl">Fast-turnaround delivery</div></div>
+</section>
+
+<section id="services">
+  <div class="head">
+    <span class="tc mono">00:03</span>
+    <h2>Services</h2>
+    <span class="count mono">4 TRACKS</span>
+  </div>
+  <div class="services" data-reveal>
+    <div class="svc">
+      <span class="tc mono">01</span>
+      <h3>Long-form YouTube editing</h3>
+      <span class="note mono">Pacing, retention, story structure</span>
+    </div>
+    <div class="svc">
+      <span class="tc mono">02</span>
+      <h3>Shorts &amp; Reels</h3>
+      <span class="note mono">Trend edits, fast turnaround</span>
+    </div>
+    <div class="svc">
+      <span class="tc mono">03</span>
+      <h3>Cinematic brand films</h3>
+      <span class="note mono">Colour, sound design, grade</span>
+    </div>
+    <div class="svc">
+      <span class="tc mono">04</span>
+      <h3>Script + edit packages</h3>
+      <span class="note mono">Hinglish &amp; English copy</span>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="head">
+    <span class="tc mono">00:04</span>
+    <h2>About</h2>
+  </div>
+  <div class="about" data-reveal>
+    <div>
+      <p>I'm Shubh, a freelance video editor based in Rishikesh — working across Adobe Premiere Pro and After Effects to cut footage that holds attention without ever calling attention to itself.</p>
+      <p>The edit should feel invisible: clean cuts, minimal graphics, nothing on screen that doesn't earn its place. That's paired with the creative thinking to solve a story problem when the footage alone won't carry it — from a channel edit that crossed 200,000 views to a monthly reels contract and a full ad film, script included.</p>
+    </div>
+    <div class="caption mono">"Good editing disappears."</div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="head">
+    <span class="tc mono">00:05</span>
+    <h2>Contact</h2>
+  </div>
+  <h2 class="display">LET'S EDIT<br>YOUR NEXT ONE.</h2>
+  <div class="row">
+    <a class="btn mono" href="mailto:youremail@example.com">Email →</a>
+    <a class="btn alt mono" href="https://instagram.com/yourhandle" target="_blank" rel="noopener">Instagram ↗</a>
+    <a class="btn alt mono" href="https://linkedin.com/in/yourprofile" target="_blank" rel="noopener">LinkedIn ↗</a>
+  </div>
+</section>
+
+<footer class="mono">
+  <span>© <span id="year"></span> Shubh — Video Editor</span>
+  <span>Rishikesh, Uttarakhand, India</span>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // scroll-driven timecode HUD
+  const tc = document.getElementById('tc');
+  function pad(n){ return String(n).padStart(2,'0'); }
+  function updateTC(){
+    const max = document.body.scrollHeight - window.innerHeight;
+    const pct = max > 0 ? window.scrollY / max : 0;
+    const totalFrames = Math.floor(pct * 60 * 60 * 24); // fake 24fps runtime
+    const frames = totalFrames % 24;
+    const totalSeconds = Math.floor(totalFrames / 24);
+    const seconds = totalSeconds % 60;
+    const totalMinutes = Math.floor(totalSeconds / 60);
+    const minutes = totalMinutes % 60;
+    const hours = Math.floor(totalMinutes / 60);
+    tc.textContent = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}:${pad(frames)}`;
+  }
+  window.addEventListener('scroll', updateTC, {passive:true});
+  updateTC();
+
+  // reveal on scroll
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+  }, {threshold:0.15});
+  document.querySelectorAll('[data-reveal]').forEach(el=>io.observe(el));
+</script>
+
+</body>
+</html>
